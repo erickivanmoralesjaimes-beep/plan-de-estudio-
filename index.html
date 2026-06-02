@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Estudio Médico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent1: #e74c3c;
+            --accent2: #f39c12;
+            --accent3: #27ae60;
+            --accent4: #9b59b6;
+            --border: #bdc3c7;
+            --text: #2c3e50;
+            --bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .profile-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-section select, .profile-section input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: var(--primary);
+        }
+
+        .btn-accent {
+            background: var(--accent1);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent2);
+        }
+
+        #active-profile-tag {
+            font-weight: bold;
+            color: var(--accent4);
+            font-size: 14px;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent3), var(--accent4));
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        #progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-box h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .stat-box .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .pomodoro-section {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #pomodoro-time {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .pomodoro-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .pomodoro-controls button {
+            background: var(--secondary);
+        }
+
+        .week {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .week-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .week-header:hover {
+            background: var(--secondary);
+        }
+
+        .week.open .week-header {
+            background: var(--secondary);
+        }
+
+        .week-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .week.open .week-content {
+            display: block;
+        }
+
+        .day-row {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .day-row:last-child {
+            border-bottom: none;
+        }
+
+        .day-row:hover {
+            background: var(--bg);
+        }
+
+        .day-row.completed-row {
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .day-row.current-date-highlight {
+            background: rgba(52, 152, 219, 0.2);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .day-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .day-date {
+            flex: 0 0 120px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .day-task {
+            flex: 1;
+            color: var(--text);
+        }
+
+        .week-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            resize: vertical;
+            min-height: 80px;
+            margin-top: 15px;
+        }
+
+        .exam-week {
+            border-color: var(--accent1) !important;
+        }
+
+        .exam-week .week-header {
+            background: var(--accent1);
+        }
+
+        .ia-section {
+            background: linear-gradient(135deg, var(--accent3), var(--accent4));
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .ia-section h2 {
+            margin-bottom: 20px;
+        }
+
+        #ia-prompt {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        #ia-response-box {
+            background: white;
+            color: var(--text);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .header-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            #pomodoro-time {
+                font-size: 36px;
+            }
+
+            .profile-section {
+                flex-direction: column;
+            }
+
+            .profile-section select, .profile-section input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Plan de Estudio Médico 2010</h1>
+
+        <!-- Perfil y Controles -->
+        <div class="header-section">
+            <div class="profile-section">
+                <label for="profile-select">Perfil:</label>
+                <select id="profile-select" onchange="switchProfile()"></select>
+                <span id="active-profile-tag"></span>
+            </div>
+            <div class="profile-section">
+                <input type="text" id="new-profile-name" placeholder="Nuevo perfil...">
+                <button onclick="createNewProfile()">+ Crear Perfil</button>
+            </div>
+        </div>
+
+        <!-- Progreso General -->
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div id="progress-fill" style="width: 0%">0%</div>
+            </div>
+            <div id="progress-text">0% (0/0 Días completados)</div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats-section">
+            <div class="stat-box">
+                <h3>Semanas Completadas</h3>
+                <div class="stat-value" id="stat-completed-weeks">0</div>
+            </div>
+        </div>
+
+        <!-- Pomodoro Timer -->
+        <div class="pomodoro-section">
+            <h2>⏱️ Temporizador Pomodoro</h2>
+            <div id="pomodoro-time">25:00</div>
+            <div class="pomodoro-controls">
+                <button id="btn-start" class="btn-accent" onclick="toggleTimer()">Iniciar</button>
+                <button onclick="resetTimer()">Reiniciar</button>
+                <button onclick="setTimerDuration(25)">25 min</button>
+                <button onclick="setTimerDuration(5)">5 min</button>
+            </div>
+        </div>
+
+        <!-- Semanas de Estudio -->
+        <h2 style="margin-top: 40px; margin-bottom: 20px;">Semanas de Estudio</h2>
+        
+        <div class="week">
+            <div class="week-header" onclick="toggleWeek(this)">
+                <span>📖 Semana 1: Bioquímica Básica</span>
+                <span>▼</span>
+            </div>
+            <div class="week-content">
+                <div class="day-row" data-date="2026-06-02">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-02</div>
+                    <div class="day-task">Glucólisis y ciclo de Krebs</div>
+                </div>
+                <div class="day-row">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-03</div>
+                    <div class="day-task">Cadena de transporte electrónico</div>
+                </div>
+                <textarea class="week-textarea" placeholder="Notas de la semana..."></textarea>
+            </div>
+        </div>
+
+        <div class="week">
+            <div class="week-header" onclick="toggleWeek(this)">
+                <span>🦴 Semana 2: Anatomía del Dorso</span>
+                <span>▼</span>
+            </div>
+            <div class="week-content">
+                <div class="day-row">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-04</div>
+                    <div class="day-task">Columna vertebral y médula espinal</div>
+                </div>
+                <div class="day-row">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-05</div>
+                    <div class="day-task">Nervios espinales</div>
+                </div>
+                <textarea class="week-textarea" placeholder="Notas de la semana..."></textarea>
+            </div>
+        </div>
+
+        <div class="week exam-week">
+            <div class="week-header" onclick="toggleWeek(this)">
+                <span>🎯 Semana 3: Examen Departamental</span>
+                <span>▼</span>
+            </div>
+            <div class="week-content">
+                <div class="day-row">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-06</div>
+                    <div class="day-task">Repaso final</div>
+                </div>
+                <div class="day-row">
+                    <input type="checkbox" class="day-checkbox" onchange="syncProgress()">
+                    <div class="day-date">2026-06-07</div>
+                    <div class="day-task">Examen Departamental</div>
+                </div>
+                <textarea class="week-textarea" placeholder="Notas de la semana..."></textarea>
+            </div>
+        </div>
+
+        <!-- Copiloto de IA -->
+        <div class="ia-section">
+            <h2>🤖 Asistente de Estudio Médico</h2>
+            <input type="text" id="ia-prompt" placeholder="Pregunta sobre reactivos, mnemotecnias, o temas médicos...">
+            <button onclick="askAI()" style="background: white; color: var(--primary); font-weight: bold;">Consultar IA</button>
+            <div id="ia-response-box"></div>
+        </div>
+    </div>
+
+    <script>
+        let activeProfile = "Default";
+
+        // Sistema de Perfiles Estudiantiles
+        function initProfileSystem() {
+            let profiles = JSON.parse(localStorage.getItem('med_profiles_list')) || ["Default"];
+            profiles = [...new Set(profiles)];
+            localStorage.setItem('med_profiles_list', JSON.stringify(profiles));
+
+            const selector = document.getElementById('profile-select');
+            selector.innerHTML = '';
+            profiles.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p === "Default" ? "Perfil Global (Por Defecto)" : `Perfil: ${p}`;
+                selector.appendChild(opt);
+            });
+
+            const lastActive = localStorage.getItem('med_active_profile_name') || "Default";
+            if (profiles.includes(lastActive)) {
+                activeProfile = lastActive;
+                selector.value = lastActive;
+            } else {
+                activeProfile = "Default";
+                selector.value = "Default";
+            }
+            
+            document.getElementById('active-profile-tag').innerText = `[${activeProfile.toUpperCase()}]`;
+        }
+
+        function createNewProfile() {
+            const nameInput = document.getElementById('new-profile-name');
+            const name = nameInput.value.trim().replace(/[^a-zA-Z0-9]/g, "");
+            
+            if (!name) {
+                alert("Por favor introduce un nombre válido (letras y números).");
+                return;
+            }
+
+            let profiles = JSON.parse(localStorage.getItem('med_profiles_list')) || ["Default"];
+            if (profiles.map(p => p.toLowerCase()).includes(name.toLowerCase())) {
+                alert("Este nombre de perfil ya existe.");
+                return;
+            }
+
+            profiles.push(name);
+            localStorage.setItem('med_profiles_list', JSON.stringify(profiles));
+            
+            activeProfile = name;
+            localStorage.setItem('med_active_profile_name', name);
+            
+            nameInput.value = '';
+            initProfileSystem();
+            loadSavedProgress();
+        }
+
+        function switchProfile() {
+            const selector = document.getElementById('profile-select');
+            activeProfile = selector.value;
+            localStorage.setItem('med_active_profile_name', activeProfile);
+            document.getElementById('active-profile-tag').innerText = `[${activeProfile.toUpperCase()}]`;
+            loadSavedProgress();
+        }
+
+        function toggleWeek(headerElement) {
+            const weekElement = headerElement.parentElement;
+            weekElement.classList.toggle('open');
+        }
+
+        // Sincronización y persistencia de progreso
+        function syncProgress() {
+            const checkboxes = document.querySelectorAll('.day-checkbox');
+            let completedCount = 0;
+
+            checkboxes.forEach((cb, index) => {
+                const row = cb.closest('.day-row');
+                if (cb.checked) {
+                    completedCount++;
+                    row.classList.add('completed-row');
+                } else {
+                    row.classList.remove('completed-row');
+                }
+                localStorage.setItem(`profile-${activeProfile}-task-${index}`, cb.checked);
+            });
+
+            const textareas = document.querySelectorAll('.week-textarea');
+            textareas.forEach((ta, index) => {
+                localStorage.setItem(`profile-${activeProfile}-notes-${index}`, ta.value);
+            });
+
+            const totalDays = checkboxes.length;
+            const percentage = totalDays > 0 ? Math.round((completedCount / totalDays) * 100) : 0;
+            
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `${percentage}% (${completedCount}/${totalDays} Días completados)`;
+
+            let completedWeeks = 0;
+            const weeks = document.querySelectorAll('.week');
+            weeks.forEach(week => {
+                const weekCheckboxes = week.querySelectorAll('.day-checkbox');
+                if (weekCheckboxes.length > 0 && Array.from(weekCheckboxes).every(cb => cb.checked)) {
+                    completedWeeks++;
+                    week.style.borderColor = "var(--accent4)";
+                } else {
+                    if (!week.classList.contains('exam-week')) {
+                        week.style.borderColor = "var(--border)";
+                    }
+                }
+            });
+            document.getElementById('stat-completed-weeks').innerText = completedWeeks;
+        }
+
+        function loadSavedProgress() {
+            const checkboxes = document.querySelectorAll('.day-checkbox');
+            checkboxes.forEach((cb, index) => {
+                const savedState = localStorage.getItem(`profile-${activeProfile}-task-${index}`);
+                cb.checked = (savedState === 'true');
+            });
+
+            const textareas = document.querySelectorAll('.week-textarea');
+            textareas.forEach((ta, index) => {
+                const savedNotes = localStorage.getItem(`profile-${activeProfile}-notes-${index}`);
+                ta.value = (savedNotes !== null) ? savedNotes : '';
+            });
+
+            syncProgress();
+            highlightCurrentDate();
+        }
+
+        function highlightCurrentDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const formattedToday = `${yyyy}-${mm}-${dd}`;
+
+            const rows = document.querySelectorAll('.day-row');
+            rows.forEach(row => {
+                row.classList.remove('current-date-highlight');
+                if (row.getAttribute('data-date') === formattedToday) {
+                    row.classList.add('current-date-highlight');
+                    const parentWeek = row.closest('.week');
+                    if (parentWeek) parentWeek.classList.add('open');
+                }
+            });
+        }
+
+        // Módulo de Temporizador Pomodoro
+        let timerInterval = null;
+        let timeRemaining = 1500; // 25 minutos por defecto
+        let defaultDuration = 1500;
+
+        function updateTimerDisplay() {
+            const minutes = String(Math.floor(timeRemaining / 60)).padStart(2, '0');
+            const seconds = String(timeRemaining % 60).padStart(2, '0');
+            document.getElementById('pomodoro-time').innerText = `${minutes}:${seconds}`;
+        }
+
+        function toggleTimer() {
+            const startBtn = document.getElementById('btn-start');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                startBtn.innerText = "Iniciar";
+                startBtn.classList.add('btn-accent');
+            } else {
+                startBtn.innerText = "Pausar";
+                startBtn.classList.remove('btn-accent');
+                timerInterval = setInterval(() => {
+                    if (timeRemaining > 0) {
+                        timeRemaining--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        startBtn.innerText = "Iniciar";
+                        startBtn.classList.add('btn-accent');
+                        alert("¡Bloque de estudio terminado! Toma un merecido descanso.");
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timeRemaining = defaultDuration;
+            document.getElementById('btn-start').innerText = "Iniciar";
+            document.getElementById('btn-start').classList.add('btn-accent');
+            updateTimerDisplay();
+        }
+
+        function setTimerDuration(minutes) {
+            defaultDuration = minutes * 60;
+            timeRemaining = defaultDuration;
+            resetTimer();
+        }
+
+        // Copiloto Local de IA Simulada para estudio interactivo
+        function askAI() {
+            const promptText = document.getElementById('ia-prompt').value.toLowerCase().trim();
+            const responseBox = document.getElementById('ia-response-box');
+            
+            if (!promptText) {
+                alert("Escribe alguna duda médica o pide una pregunta de examen.");
+                return;
+            }
+
+            responseBox.style.display = "block";
+            responseBox.innerHTML = "<em>Analizando bases de datos biomédicas...</em>";
+
+            setTimeout(() => {
+                let reply = "Interesante pregunta. Para profundizar en este tema del Plan 2010, te recomiendo revisar el banco oficial de reactivos en la plataforma de la Facultad o consultar las guías integradas de la materia en los libros sugeridos en el panel de la semana.";
+
+                if (promptText.includes("pregunta") || promptText.includes("examen") || promptText.includes("reactivo")) {
+                    if (promptText.includes("glucólisis") || promptText.includes("bioquímica")) {
+                        reply = "<strong>[Reactivo Tipo Departamental - Bioquímica]:</strong><br>¿Cuál es la enzima marcapasos clave de la glucólisis que es inhibida alostéricamente por altas concentraciones de ATP y citrato?<br><br><em>A) Hexocinasa<br>B) Fosfofructocinasa-1 (PFK-1)<br>C) Piruvato cinasa</em><br><br><strong>Retroalimentación:</strong> La respuesta correcta es B. La PFK-1 cataliza el paso limitante y es el principal punto de regulación de la vía.";
+                    } else if (promptText.includes("anatomía") || promptText.includes("dorso") || promptText.includes("columna")) {
+                        reply = "<strong>[Reactivo Tipo Departamental - Anatomía]:</strong><br>¿A qué nivel vertebral se suele ubicar el cono medular en el paciente adulto sano estándar?<br><br><em>A) T12 - L1<br>B) L1 - L2<br>C) L3 - L4</em><br><br><strong>Retroalimentación:</strong> La respuesta correcta es B. La médula espinal termina macroscópicamente cerca del disco intervertebral entre L1 y L2.";
+                    } else {
+                        reply = "<strong>[Reactivo de Autoevaluación]:</strong><br>¿Cuál es el mecanismo principal por el cual se genera la compensación perceptual en las ilusiones ópticas complejas?<br><br><em>A) Modulación refleja en el cerebelo<br>B) Procesamiento secundario en la corteza visual del lóbulo occipital<br>C) Reajuste fototópico en los conos retinianos</em><br><br><strong>Retroalimentación:</strong> La respuesta correcta es B. La corteza visual realiza la integración y compensación perceptual basándose en experiencias previas y contexto.";
+                    }
+                } else if (promptText.includes("mnemotecnia") || promptText.includes("tip")) {
+                    if (promptText.includes("krebs")) {
+                        reply = "<strong>Mnemotecnia Ciclo de Krebs:</strong><br>'<em>El <b>An</b>fitrión <b>Ci</b>trato <b>Is</b>o <b>Al</b>fa <b>Su</b><b>Su</b><b>Fu</b>era <b>Ma</b><b>O</b>rganizar</em>'<br>→ Citrato, Isocitrato, Alfa-cetoglutarato, Succinil-CoA, Succinato, Fumarato, Malato, Oxalacetato.";
+                    } else if (promptText.includes("huesos") || promptText.includes("cráneo")) {
+                        reply = "<strong>Mnemotecnia Huesos del Cráneo:</strong><br>'<em>Un <b>Pa</b>to <b>F</b>eo <b>Es</b>tá <b>T</b>irando <b>O</b>bjetos <b>E</b>xtraños</em>'<br>→ Parietal, Frontal, Esfenoides, Temporal, Occipital, Etmoides.";
+                    }
+                } else if (promptText.includes("perfil") || promptText.includes("equipo")) {
+                    reply = "Este plan permite aislar el progreso individual por estudiante. Puedes coordinar las sesiones con tu grupo de estudio (asignando tarjetas a Erick, Sebas o Jaime) y cada quien mantendrá su bitácora local de avance en el navegador.";
+                }
+
+                responseBox.innerHTML = reply;
+            }, 600);
+        }
+
+        // Inicialización global al cargar la página
+        window.onload = function() {
+            initProfileSystem();
+            loadSavedProgress();
+        };
+    </script>
+</body>
+</html>
